@@ -1,0 +1,7 @@
+packages:
+  ./libAoC/*.cabal
+  ./Day1
+
+documentation: True
+haddock-executables: True
+haddock-hyperlink-source: True

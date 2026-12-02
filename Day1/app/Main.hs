@@ -1,0 +1,73 @@
+{-# OPTIONS_GHC -Wno-unused-top-binds #-}
+module Main (main) where
+
+import AoC.Framework
+import qualified Data.Map.Strict as M
+import Data.List (sortOn)
+import Data.Ord (Down(..))
+
+-----------------------------------------------------------------
+-- functions to run the solver
+-----------------------------------------------------------------
+programMatrix :: [Task Config Data]
+programMatrix =
+    [ Task testConfig1     "1st star - Test: "     listOfIDs getNByOrder
+    , Task puzzleConfig1   "1st star - Puzzle: "   listOfIDs getNByOrder
+    , Task testConfig2     "2nd star - Test: "     listOfIDs getNByOrder
+    , Task puzzleConfig2   "2nd star - Puzzle: "   listOfIDs getNByOrder
+    ]
+
+------------------------------------------------------------------
+-- Main data structures, functions
+------------------------------------------------------------------
+
+data Config = Config
+  { fileName :: FilePath,
+    takeN :: Int,
+    order :: SearchFor
+  }
+
+type Data = [Int]
+
+data SearchFor = Least | Most
+
+listOfIDs :: Config -> IO Data
+listOfIDs (Config fn _ _) =
+  do
+    s <- readFile fn
+    return $ map read $ lines s
+
+getNByOrder :: Config -> Data -> Int
+getNByOrder (Config _ n Most) ids =
+  product $ map fst $ take n ( sortOn (Down . snd) (histogram ids ))
+getNByOrder (Config _ n Least) ids =
+  product $ map fst $ take n ( sortOn (snd) (histogram ids ))
+
+
+histogram :: [Int] -> [(Int, Int)]
+histogram = M.toList . M.fromListWith (+) . map (\x -> (x, 1))
+
+------------------------------------------------------------------
+-- Main part: parameters for the problems
+------------------------------------------------------------------
+
+testFile :: FilePath
+testFile = "Day1_test_data.txt"
+
+testConfig1 :: Config
+testConfig1 = Config testFile 3 Most
+
+puzzleFile :: FilePath
+puzzleFile = "Day1_puzzle_data.txt"
+
+puzzleConfig1 :: Config
+puzzleConfig1 = Config puzzleFile 3 Most 
+
+testConfig2 :: Config
+testConfig2 = Config testFile 3 Least
+
+puzzleConfig2 :: Config
+puzzleConfig2 = Config puzzleFile 3 Least
+
+main :: IO ()
+main = runAoC programMatrix
