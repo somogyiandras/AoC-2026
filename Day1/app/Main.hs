@@ -11,10 +11,10 @@ import Data.Ord (Down(..))
 -----------------------------------------------------------------
 programMatrix :: [Task Config Data]
 programMatrix =
-    [ Task testConfig1     "1st star - Test: "     listOfIDs getNByOrder
-    , Task puzzleConfig1   "1st star - Puzzle: "   listOfIDs getNByOrder
-    , Task testConfig2     "2nd star - Test: "     listOfIDs getNByOrder
-    , Task puzzleConfig2   "2nd star - Puzzle: "   listOfIDs getNByOrder
+    [ Task testConfig1     "1st star - Test: "     listOfIDs getNByOrder (Just 186276)
+    , Task puzzleConfig1   "1st star - Puzzle: "   listOfIDs getNByOrder Nothing
+    , Task testConfig2     "2nd star - Test: "     listOfIDs getNByOrder (Just 193050)
+    , Task puzzleConfig2   "2nd star - Puzzle: "   listOfIDs getNByOrder Nothing
     ]
 
 ------------------------------------------------------------------

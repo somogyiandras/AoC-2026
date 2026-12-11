@@ -1,5 +1,5 @@
 -- | This modul handles the framework for running the parsers and
--- solvers of my Advent of Code 2025 solutions. The main imported
+-- solvers of my Advent of Code solutions. The main imported
 -- Task type holds the configuration data, and the parser and
 -- solver functions.
 --
@@ -11,15 +11,15 @@ module AoC.Framework (
     -- * Type
     Task (..),
     -- * Type synonyms
-    Parser,
-    Solver,
+    AoCParser,
+    AoCSolver,
     -- * Usage
     runTask,
     runAoC
     )
 where
 
-type Parser c d = c -> IO d 
+type AoCParser c d = c -> IO d 
 -- ^ 'Parser' config data is a function which prepares
 -- data which will be the input of the solver. For preparing
 -- it uses informations from config.
@@ -44,7 +44,7 @@ type Parser c d = c -> IO d
 -- 
 -- 
 
-type Solver c d = c -> d -> Int 
+type AoCSolver c d = c -> d -> Int 
 -- ^ 'Solver' config data is a function which solve
 -- the problem using the informations in config and the data
 -- (prepared by 'Parser'.)
@@ -75,8 +75,9 @@ type Solver c d = c -> d -> Int
 data Task c d = Task
     { config  :: c
     , message :: String
-    , parser  :: Parser c d
-    , solver  :: Solver c d
+    , parser  :: AoCParser c d
+    , solver  :: AoCSolver c d
+    , check   :: Maybe Int
     }
 
 -- Ez a futtató motor, amit a libAoC ad a programozónak. 
@@ -86,7 +87,18 @@ runAoC = mapM_ runTask
 
 runTask :: Task c d -> IO ()
 runTask task = do
-    parsedData <- parser task (config task)
-    let result = solver task (config task) parsedData
-    putStrLn $ message task ++ show result
+  parsedData <- parser task (config task)
+  let result = solver task (config task) parsedData
+  case check task of
+    Nothing ->
+      putStrLn $ message task ++ show result
+    Just value ->
+      putStrLn $ message task ++  
+        if result==value
+          then "Test OK!"
+          else "Test FAILED! Excepted: "
+        ++ show value
+        ++ "   got: " ++ show result
+        
+      
 
