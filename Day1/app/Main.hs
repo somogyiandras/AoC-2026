@@ -2,9 +2,11 @@
 module Main (main) where
 
 import AoC.Framework
+import AoC.Parse
 import qualified Data.Map.Strict as M
 import Data.List (sortOn)
 import Data.Ord (Down(..))
+import Data.Maybe (mapMaybe, fromMaybe)
 
 -----------------------------------------------------------------
 -- functions to run the solver
@@ -35,7 +37,7 @@ listOfIDs :: Config -> IO Data
 listOfIDs (Config fn _ _) =
   do
     s <- readFile fn
-    return $ map read $ lines s
+    pure $ fromMaybe [] (readInts s)
 
 getNByOrder :: Config -> Data -> Int
 getNByOrder (Config _ n Most) ids =

@@ -4,6 +4,6 @@ packages:
   ./Day2
   ./Day3
 
-documentation: True
-haddock-executables: True
-haddock-hyperlink-source: True
+-- documentation: True
+-- haddock-executables: True
+-- haddock-hyperlink-source: True

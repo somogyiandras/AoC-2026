@@ -10,13 +10,22 @@ module AoC.Grid
     Path,
     Grid,
     -- ** functions
+    -- *** Pos and Path functions
     maxPos, minPos,
     horizontalFirst, verticalFirst, pathWith,
+    -- *** grid functions
     initGrid,
+    sizeGrid,
     getGridPos,
     getGridPath,
     setGridPos,
     setGridPath,
+    -- todo: setGridPosWhere (f :: Pos -> (a->a) ->a)
+    -- modifyGridPos (f :: a -> a)
+    -- modifyGridPosWhere (f :: Pos -> (a->a) ->a)
+    filterGrid,
+    -- *** debug function
+    printGrid,
     -- * Geometry objects
     -- ** Types, type synonyms for geometry
     Vertices,
@@ -28,7 +37,7 @@ module AoC.Grid
     numberOfVertices,
     edgesList,
     mkSegment,
-    interceptSegments
+    interceptSegments, getAdjacentValues
 )
 
 where
@@ -40,6 +49,8 @@ import qualified        Data.Sequence as SE
 import                  Data.Sequence (Seq(..), (|>))
 import                  Control.Monad (foldM)
 import                  Data.Foldable (toList)
+import                  Data.Maybe (mapMaybe)
+import                  Control.Arrow ((***))
 
 
 ------------------------------------------------------------------------------
@@ -82,20 +93,31 @@ pathWith step s0 p0 p
             (p', s') = step p0 p s0
 
 
+
 ------------------------------------------------------------------------------
 -- Grid type and functions                                                  --
 ------------------------------------------------------------------------------
 type Grid a = M.Map Pos a
+
+sizeGrid :: Grid a -> Pos
+sizeGrid g = ((+1).maximum) *** ((+1).maximum) $ unzip (map fst (M.toList g))
 
 initGrid :: Pos -> a -> Grid a
 initGrid (maxcol, maxrow) a0 = M.fromList [((i,j), a0) | i<-[0..maxcol], j<-[0..maxrow]]
 
 -- for repl, for debugging
 printGrid :: (a -> Char) -> Grid a -> IO ()
-printGrid sh g = mapM_ putStrLn [[c | ((_,r),a) <- M.toList g, r==j,let c=sh a ]|j<-[0..fst $ fst $ M.findMax g]]
+printGrid sh g = mapM_ putStrLn [[c | ((r,_),a) <- M.toList g, r==j,let c=sh a]|j<-[0..fst (sizeGrid  g) - 1]]
 
 getGridPos :: Grid a -> Pos -> Maybe a
 getGridPos = flip M.lookup
+
+-- | @'filterGrid' p g@ selects the positions in @g@ grid
+-- where the @p@ predicate is True. Return value is /(Path, a)/
+-- because in this abstraction Grid is a nXm contiguous discrate
+-- area. The result of filtering can be noncontiguous.
+filterGrid :: (a -> Bool) -> Grid a -> [(Pos, a)]
+filterGrid p g = filter (\(_, a) -> p a) $ M.toList g
 
 getGridPath :: Grid a -> Path -> Maybe [a]
 getGridPath g = traverse (getGridPos g)
@@ -105,9 +127,23 @@ setGridPos g p val = if p `M.member` g
                         then Just (M.insert p val g)
                         else Nothing
 
+-- | @'setGridPath' g p a@ set all the values of @g@ grid
+-- to the constant @a@ alongside the given @p@ path.
 setGridPath :: Grid a -> Path -> a -> Maybe (Grid a)
 setGridPath g p val =  foldM (\ grid pos -> setGridPos grid pos val) g p
 
+getAdjacentValues :: Pos -> Grid a -> [a]
+getAdjacentValues (i,j) grid =
+        mapMaybe (getGridPos grid)
+        [ (i-1,j-1)
+        , (i-1,j  )
+        , (i-1,j+1)
+        , (i  ,j+1)
+        , (i+1,j+1)
+        , (i+1,j  )
+        , (i+1,j-1)
+        , (i  ,j-1)
+        ]
 
 ------------------------------------------------------------------------------
 -- Polygon types and functions                                                --
